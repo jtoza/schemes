@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+{% block title %}Analytics{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h4 m-0">Analytics Dashboard</h1>
+    <div class="btn-group">
+      <a href="{% url 'home' %}" class="btn btn-secondary">Back</a>
+      <a href="{% url 'scheme_export_csv' %}" class="btn btn-outline-primary">Export CSV</a>
+    </div>
+  </div>
+
+  <div class="row g-3 mb-3">
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <div class="text-muted">Total Schemes</div>
+          <div class="display-6">{{ total_count }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <div class="text-muted">Subjects (Top 10)</div>
+          <div class="display-6">{{ unique_subjects }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <div class="text-muted">Grades</div>
+          <div class="display-6">{{ unique_grades }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="card shadow-sm text-center">
+        <div class="card-body">
+          <div class="text-muted">Terms</div>
+          <div class="display-6">{{ unique_terms }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header">By Grade</div>
+        <div class="card-body">
+          <canvas id="gradeChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-6">
+      <div class="card shadow-sm">
+        <div class="card-header">By Term</div>
+        <div class="card-body">
+          <canvas id="termChart" height="200"></canvas>
+        </div>
+      </div>
+    </div>
+    <div class="col-12">
+      <div class="card shadow-sm">
+        <div class="card-header">Top Subjects</div>
+        <div class="card-body">
+          <canvas id="subjectChart" height="160"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    const gradeLabels = {{ grade_labels_json|safe }};
+    const gradeData = {{ grade_data_json|safe }};
+    const termLabels = {{ term_labels_json|safe }};
+    const termData = {{ term_data_json|safe }};
+    const subjectLabels = {{ subject_labels_json|safe }};
+    const subjectData = {{ subject_data_json|safe }};
+
+    const colors = {
+      border: 'rgba(13,110,253,1)',
+      fill: 'rgba(13,110,253,0.15)'
+    };
+
+    function makeBarChart(ctx, labels, data, title) {
+      return new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: title,
+            data,
+            backgroundColor: colors.fill,
+            borderColor: colors.border,
+            borderWidth: 1
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    const gradeCtx = document.getElementById('gradeChart').getContext('2d');
+    const termCtx = document.getElementById('termChart').getContext('2d');
+    const subjectCtx = document.getElementById('subjectChart').getContext('2d');
+
+    makeBarChart(gradeCtx, gradeLabels, gradeData, 'Schemes by Grade');
+    makeBarChart(termCtx, termLabels, termData, 'Schemes by Term');
+    makeBarChart(subjectCtx, subjectLabels, subjectData, 'Schemes by Subject (Top 10)');
+  </script>
+{% endblock %}

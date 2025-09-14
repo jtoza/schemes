@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% block title %}My Schemes of Work{% endblock %}
+{% block content %}
+  <div class="d-flex align-items-center justify-content-between mb-3">
+    <h1 class="h3 m-0">📘 My Schemes of Work</h1>
+    <a class="btn btn-success" href="{% url 'scheme_add' %}">Add Scheme</a>
+  </div>
+
+  <form method="get" class="card card-body mb-3 shadow-sm">
+    <div class="row g-2">
+      <div class="col-md-4">
+        <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Search subject/topic/subtopic" />
+      </div>
+      <div class="col-md-3">
+        <select name="grade" class="form-select">
+          <option value="">All Grades</option>
+          {% for g in grades %}
+            <option value="{{ g }}" {% if selected_grade == g %}selected{% endif %}>{{ g }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="term" class="form-select">
+          <option value="">All Terms</option>
+          {% for t in terms %}
+            <option value="{{ t }}" {% if selected_term == t %}selected{% endif %}>{{ t }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-2">
+        <select name="sort" class="form-select">
+          <option value="">Sort by</option>
+          <option value="week" {% if sort == 'week' %}selected{% endif %}>Week ↑</option>
+          <option value="-week" {% if sort == '-week' %}selected{% endif %}>Week ↓</option>
+          <option value="subject" {% if sort == 'subject' %}selected{% endif %}>Subject A→Z</option>
+          <option value="-subject" {% if sort == '-subject' %}selected{% endif %}>Subject Z→A</option>
+          <option value="grade" {% if sort == 'grade' %}selected{% endif %}>Grade A→Z</option>
+          <option value="-grade" {% if sort == '-grade' %}selected{% endif %}>Grade Z→A</option>
+          <option value="created" {% if sort == 'created' %}selected{% endif %}>Newest</option>
+          <option value="-created" {% if sort == '-created' %}selected{% endif %}>Oldest</option>
+        </select>
+      </div>
+      <div class="col-12 d-flex gap-2">
+        <button class="btn btn-primary" type="submit">Filter</button>
+        <a class="btn btn-secondary" href="{% url 'home' %}">Reset</a>
+      </div>
+    </div>
+  </form>
+
+  <div class="row g-3">
+    {% for scheme in schemes %}
+      <div class="col-md-6 col-lg-4">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ scheme.subject }} - {{ scheme.grade }}</h5>
+            <h6 class="card-subtitle mb-2 text-muted">Week {{ scheme.week }} | {{ scheme.term }}</h6>
+            <p class="mb-1"><b>Topic:</b> {{ scheme.topic }}</p>
+            {% if scheme.subtopic %}
+              <p class="mb-1"><b>Subtopic:</b> {{ scheme.subtopic }}</p>
+            {% endif %}
+            <p class="mb-1"><b>Objectives:</b> {{ scheme.objectives }}</p>
+            <p class="mb-1"><b>Activities:</b> {{ scheme.activities }}</p>
+            <p class="mb-1"><b>Resources:</b> {{ scheme.resources }}</p>
+            <p class="mb-1"><b>Evaluation:</b> {{ scheme.evaluation }}</p>
+          </div>
+          <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <small class="text-muted">{{ scheme.created_at|date:"M d, Y" }}</small>
+            <div class="btn-group btn-group-sm">
+              <a class="btn btn-outline-secondary" href="{% url 'scheme_detail' scheme.pk %}">View</a>
+              {% if user.is_authenticated %}
+                <a class="btn btn-outline-primary" href="{% url 'scheme_edit' scheme.pk %}">Edit</a>
+                <form method="post" action="{% url 'scheme_duplicate' scheme.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-outline-success">Duplicate</button>
+                </form>
+                <a class="btn btn-outline-danger" href="{% url 'scheme_delete' scheme.pk %}">Delete</a>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12">
+        <div class="alert alert-info mb-0">No schemes added yet.</div>
+      </div>
+    {% endfor %}
+  </div>
+
+  {% if is_paginated %}
+    <nav class="mt-3" aria-label="Pagination">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item"><a class="page-link" href="?page=1{% if q %}&q={{ q }}{% endif %}{% if selected_grade %}&grade={{ selected_grade }}{% endif %}{% if selected_term %}&term={{ selected_term }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">&laquo; First</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if q %}&q={{ q }}{% endif %}{% if selected_grade %}&grade={{ selected_grade }}{% endif %}{% if selected_term %}&term={{ selected_term }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Previous</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">&laquo; First</span></li>
+          <li class="page-item disabled"><span class="page-link">Previous</span></li>
+        {% endif %}
+
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+
+        {% if page_obj.has_next %}
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}{% if q %}&q={{ q }}{% endif %}{% if selected_grade %}&grade={{ selected_grade }}{% endif %}{% if selected_term %}&term={{ selected_term }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Next</a></li>
+          <li class="page-item"><a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if q %}&q={{ q }}{% endif %}{% if selected_grade %}&grade={{ selected_grade }}{% endif %}{% if selected_term %}&term={{ selected_term }}{% endif %}{% if sort %}&sort={{ sort }}{% endif %}">Last &raquo;</a></li>
+        {% else %}
+          <li class="page-item disabled"><span class="page-link">Next</span></li>
+          <li class="page-item disabled"><span class="page-link">Last &raquo;</span></li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock %}

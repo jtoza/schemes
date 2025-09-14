@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% block title %}Welcome{% endblock %}
+{% block content %}
+  <div class="auth-landing">
+    <section class="hero mb-4">
+      <div class="container px-0">
+        <div class="hero-inner">
+          <h1 class="display-6 mb-2">Welcome to Schemes</h1>
+          <p class="lead m-0">Plan, manage, and analyze your schemes of work with ease.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="row g-4 align-items-stretch">
+      <div class="col-12 col-lg-6">
+        <div class="glass-card h-100">
+          <div class="p-4 p-md-5">
+            <div class="d-flex align-items-center mb-3">
+              <div class="shape shape-sm me-2"></div>
+              <h2 class="h4 m-0">Sign in</h2>
+            </div>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="login" />
+              {% if login_form.non_field_errors %}
+                <div class="alert alert-danger">{{ login_form.non_field_errors }}</div>
+              {% endif %}
+              <div class="mb-3">
+                <label class="form-label" for="id_username">Username</label>
+                {{ login_form.username }}
+              </div>
+              <div class="mb-2">
+                <label class="form-label" for="id_password">Password</label>
+                {{ login_form.password }}
+              </div>
+              <div class="d-flex justify-content-between align-items-center mb-3">
+                <a href="{% url 'password_reset' %}" class="small">Forgot password?</a>
+              </div>
+              <button class="btn btn-gradient w-100" type="submit">
+                <span class="btn-glow"></span>
+                Login
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-6">
+        <div class="glass-card h-100">
+          <div class="p-4 p-md-5">
+            <div class="d-flex align-items-center mb-3">
+              <div class="shape shape-sm me-2"></div>
+              <h2 class="h4 m-0">Create account</h2>
+            </div>
+            <form method="post" novalidate>
+              {% csrf_token %}
+              <input type="hidden" name="action" value="signup" />
+              {% for field in signup_form %}
+                <div class="mb-3">
+                  <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                  {{ field }}
+                  {% for error in field.errors %}
+                    <div class="invalid-feedback d-block">{{ error }}</div>
+                  {% endfor %}
+                </div>
+              {% endfor %}
+              <button class="btn btn-success w-100" type="submit">Sign up</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    /* Layout/theming */
+    .auth-landing .hero { position: relative; background: linear-gradient(135deg, #4f46e5, #0ea5e9); color: #fff; border-radius: 1.25rem; }
+    .auth-landing .hero-inner { padding: 2.2rem 1.25rem; }
+    @media (min-width: 768px) { .auth-landing .hero-inner { padding: 3rem 2rem; } }
+
+    /* Decorative shapes */
+    .auth-landing .hero::before, .auth-landing .hero::after {
+      content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    }
+    .auth-landing .hero::before {
+      background: radial-gradient(50% 50% at 20% 10%, rgba(255,255,255,.25) 0%, rgba(255,255,255,0) 60%),
+                  radial-gradient(40% 40% at 90% 30%, rgba(255,255,255,.18) 0%, rgba(255,255,255,0) 55%);
+    }
+    .shape.shape-sm { width: 12px; height: 12px; background: linear-gradient(135deg, #0ea5e9, #4f46e5); border-radius: 4px; box-shadow: 0 6px 18px rgba(79,70,229,.35); }
+
+    /* Glassmorphism card */
+    .glass-card { border-radius: 1.25rem; background: rgba(255,255,255, .82); backdrop-filter: blur(10px); border: 1px solid rgba(0,0,0,.06); box-shadow: 0 8px 30px rgba(0,0,0,.08); }
+
+    /* Inputs */
+    .glass-card input, .glass-card select, .glass-card textarea {
+      display: block; width: 100%; border-radius: .85rem; border: 1px solid rgba(0,0,0,.12); padding: .7rem .9rem;
+      transition: border-color .2s ease, box-shadow .2s ease, transform .05s ease;
+    }
+    .glass-card input:focus, .glass-card select:focus, .glass-card textarea:focus {
+      outline: none; border-color: #4f46e5; box-shadow: 0 0 0 0.2rem rgba(79,70,229,.15);
+    }
+
+    /* Buttons */
+    .btn-gradient { position: relative; overflow: hidden; border: 0; color: #fff; border-radius: .9rem; padding: .75rem 1rem; font-weight: 600;
+      background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 100%); box-shadow: 0 10px 20px rgba(79,70,229,.25); }
+    .btn-gradient:hover { transform: translateY(-1px); box-shadow: 0 12px 22px rgba(79,70,229,.28); }
+    .btn-gradient:active { transform: translateY(0); }
+    .btn-gradient .btn-glow { position: absolute; inset: 0; background: radial-gradient(120px 120px at var(--x, 50%) var(--y, 50%), rgba(255,255,255,.25), transparent 60%); opacity: 0; transition: opacity .2s; }
+    .btn-gradient:hover .btn-glow { opacity: 1; }
+
+    /* Small helper for interactive glow following cursor */
+    .btn-gradient { --x: 50%; --y: 50%; }
+    .btn-gradient:hover { cursor: pointer; }
+  </style>
+
+  <script>
+    // Enhance button with a subtle interactive glow
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('.btn-gradient').forEach(btn => {
+        btn.addEventListener('mousemove', (e) => {
+          const rect = btn.getBoundingClientRect();
+          const x = e.clientX - rect.left; const y = e.clientY - rect.top;
+          btn.style.setProperty('--x', x + 'px');
+          btn.style.setProperty('--y', y + 'px');
+        });
+      });
+    });
+  </script>
+{% endblock %}
